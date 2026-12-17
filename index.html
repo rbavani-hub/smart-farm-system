@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarFarm Pro – Rural Energy Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #020c1b;
+    --bg-panel: #0a1628;
+    --bg-card: #0d1f3c;
+    --bg-card2: #0f2347;
+    --blue-glow: #00aaff;
+    --blue-mid: #0066cc;
+    --blue-soft: #1a4a7a;
+    --cyan: #00e5ff;
+    --green: #00ff88;
+    --yellow: #ffcc00;
+    --orange: #ff8800;
+    --red: #ff3344;
+    --text-main: #c8e0ff;
+    --text-dim: #5a7a9a;
+    --text-bright: #e8f4ff;
+    --border: #1a3a5c;
+    --border-glow: rgba(0,170,255,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== BACKGROUND ===== */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(0,170,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,170,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .bg-glow {
+    position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(0,100,200,0.15) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #020c1b 0%, #041428 50%, #020c1b 100%);
+  }
+  .login-wrap {
+    position: relative; width: 420px;
+  }
+  .login-logo {
+    text-align: center; margin-bottom: 32px;
+  }
+  .login-logo .sun-icon {
+    width: 64px; height: 64px; margin: 0 auto 12px;
+    position: relative;
+  }
+  .sun-circle {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: radial-gradient(circle, #ffcc00, #ff8800);
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    box-shadow: 0 0 20px #ffcc00, 0 0 40px rgba(255,200,0,0.4);
+    animation: pulse-sun 2s ease-in-out infinite;
+  }
+  @keyframes pulse-sun {
+    0%,100% { box-shadow: 0 0 20px #ffcc00, 0 0 40px rgba(255,200,0,0.4); }
+    50% { box-shadow: 0 0 30px #ffcc00, 0 0 60px rgba(255,200,0,0.6); }
+  }
+  .sun-ray {
+    position: absolute; background: linear-gradient(to right, #ffcc00, transparent);
+    height: 2px; width: 16px; top: 50%; transform-origin: left center;
+    border-radius: 1px;
+  }
+  .login-logo h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px; font-weight: 700;
+    color: var(--text-bright);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .login-logo span { color: var(--blue-glow); }
+  .login-logo p { font-size: 12px; color: var(--text-dim); letter-spacing: 2px; margin-top: 4px; }
+
+  .login-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    box-shadow: 0 0 40px rgba(0,100,200,0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative; overflow: hidden;
+  }
+  .login-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue-glow), transparent);
+  }
+  .login-card h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 600;
+    color: var(--text-dim); letter-spacing: 2px; margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block; font-size: 11px; font-weight: 600;
+    color: var(--blue-glow); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .form-group input, .form-group select {
+    width: 100%; padding: 12px 16px;
+    background: rgba(0,170,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text-bright);
+    font-family: 'Exo 2', sans-serif; font-size: 14px;
+    transition: all 0.3s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--blue-glow);
+    box-shadow: 0 0 0 3px rgba(0,170,255,0.1);
+    background: rgba(0,170,255,0.08);
+  }
+  .form-group select option { background: var(--bg-card); }
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn-login {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #0066cc, #0099ff);
+    border: none; border-radius: 8px;
+    color: white; font-family: 'Rajdhani', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 3px;
+    text-transform: uppercase; cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(0,100,200,0.4);
+    margin-top: 8px;
+  }
+  .btn-login:hover {
+    background: linear-gradient(135deg, #0077ee, #00aaff);
+    box-shadow: 0 6px 30px rgba(0,150,255,0.6);
+    transform: translateY(-1px);
+  }
+  .error-msg {
+    background: rgba(255,50,50,0.1); border: 1px solid rgba(255,50,50,0.3);
+    border-radius: 6px; padding: 10px 14px; margin-top: 12px;
+    font-size: 13px; color: #ff8888; display: none;
+  }
+  .demo-hint {
+    text-align: center; margin-top: 16px;
+    font-size: 11px; color: var(--text-dim);
+  }
+
+  /* ===== MAIN APP ===== */
+  #appPage { display: none; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* NAV */
+  .navbar {
+    background: rgba(10,22,40,0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px; position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(10px);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Rajdhani', sans-serif; font-size: 20px;
+    font-weight: 700; color: var(--text-bright); letter-spacing: 2px;
+  }
+  .nav-brand .dot { width: 10px; height: 10px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 8px var(--green); animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-user { font-size: 13px; color: var(--text-dim); }
+  .nav-user strong { color: var(--blue-glow); }
+  .btn-logout {
+    padding: 6px 16px; background: transparent;
+    border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text-dim); font-size: 12px; cursor: pointer;
+    transition: all 0.2s; font-family: 'Exo 2', sans-serif;
+  }
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* FARM INFO BAR */
+  .farm-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex; gap: 24px; flex-wrap: wrap; align-items: center;
+  }
+  .farm-tag {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--text-dim);
+  }
+  .farm-tag .lbl { color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; font-size: 10px; }
+  .farm-tag .val { color: var(--cyan); font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600; }
+
+  /* MAIN CONTENT */
+  .main-content { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+
+  /* CONTROLS */
+  .controls-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
+  .ctrl-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px;
+    position: relative; overflow: hidden;
+  }
+  .ctrl-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--blue-mid), var(--blue-glow));
+  }
+  .ctrl-label {
+    font-size: 10px; color: var(--text-dim); text-transform: uppercase;
+    letter-spacing: 2px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+  }
+  .ctrl-label .icon { font-size: 14px; }
+
+  /* Slider */
+  .slider-wrap { position: relative; }
+  .slider-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 26px; color: var(--cyan); margin-bottom: 8px;
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .slider-val .unit { font-size: 13px; color: var(--text-dim); font-family: 'Exo 2', sans-serif; }
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 6px;
+    background: var(--blue-soft); border-radius: 3px; outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--blue-glow); border: 2px solid white;
+    box-shadow: 0 0 8px var(--blue-glow); cursor: pointer;
+  }
+  .range-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Battery Gauge */
+  .battery-gauge {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+  }
+  .bat-body {
+    flex: 1; height: 24px; background: rgba(0,0,0,0.3);
+    border: 2px solid var(--border); border-radius: 4px;
+    position: relative; overflow: hidden;
+  }
+  .bat-fill {
+    height: 100%; border-radius: 2px; transition: width 0.5s, background 0.5s;
+    position: relative;
+  }
+  .bat-fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+    animation: bat-shine 2s infinite;
+  }
+  @keyframes bat-shine { 0%{transform:translateX(-100%)} 100%{transform:translateX(200%)} }
+  .bat-tip {
+    width: 6px; height: 12px; background: var(--border);
+    border-radius: 0 2px 2px 0; margin-left: -1px;
+  }
+  .bat-pct {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 20px; color: var(--green); min-width: 48px; text-align: right;
+  }
+
+  /* Toggle Switch */
+  .toggle-wrap { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .toggle {
+    position: relative; width: 52px; height: 26px;
+    cursor: pointer;
+  }
+  .toggle input { display: none; }
+  .toggle-track {
+    width: 52px; height: 26px; border-radius: 13px;
+    background: rgba(0,0,0,0.4); border: 1px solid var(--border);
+    transition: all 0.3s; position: relative; cursor: pointer;
+  }
+  .toggle-thumb {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--text-dim); position: absolute; top: 2px; left: 2px;
+    transition: all 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .toggle.on .toggle-track { background: rgba(0,255,136,0.2); border-color: var(--green); }
+  .toggle.on .toggle-thumb { transform: translateX(26px); background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .toggle-label { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 600; }
+  .toggle-label.running { color: var(--green); }
+  .toggle-label.stopped { color: var(--text-dim); }
+
+  /* STATUS CARDS ROW */
+  .status-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
+  .status-card {
+    background: var(--bg-card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 16px; text-align: center;
+    position: relative; overflow: hidden; transition: transform 0.2s;
+  }
+  .status-card:hover { transform: translateY(-2px); }
+  .status-card .s-icon { font-size: 24px; margin-bottom: 8px; }
+  .status-card .s-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 28px; font-weight: 700; line-height: 1;
+  }
+  .status-card .s-unit { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .status-card .s-label {
+    font-size: 10px; color: var(--text-dim); text-transform: uppercase;
+    letter-spacing: 1.5px; margin-top: 6px;
+  }
+  .status-card .s-badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 600;
+    margin-top: 6px; letter-spacing: 1px;
+  }
+  .badge-running { background: rgba(0,255,136,0.15); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+  .badge-stopped { background: rgba(100,100,100,0.15); color: #888; border: 1px solid rgba(100,100,100,0.3); }
+  .badge-charging { background: rgba(0,170,255,0.15); color: var(--blue-glow); border: 1px solid rgba(0,170,255,0.3); }
+  .card-glow-green::after { content:''; position:absolute; inset:0; border-radius:12px; box-shadow: inset 0 0 20px rgba(0,255,136,0.05); pointer-events:none; }
+  .card-glow-blue::after { content:''; position:absolute; inset:0; border-radius:12px; box-shadow: inset 0 0 20px rgba(0,170,255,0.05); pointer-events:none; }
+  .card-glow-yellow::after { content:''; position:absolute; inset:0; border-radius:12px; box-shadow: inset 0 0 20px rgba(255,200,0,0.05); pointer-events:none; }
+
+  /* PROCESS FLOW */
+  .process-flow {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 20px;
+  }
+  .process-flow h3 {
+    font-family: 'Rajdhani', sans-serif; font-size: 14px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim);
+    margin-bottom: 16px;
+  }
+  .flow-steps {
+    display: flex; align-items: center; gap: 0; flex-wrap: wrap; justify-content: center;
+  }
+  .flow-step {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12px 20px; border-radius: 10px; min-width: 110px;
+    border: 1px solid var(--border); background: var(--bg-card2);
+    transition: all 0.5s; position: relative;
+  }
+  .flow-step.active {
+    border-color: var(--blue-glow);
+    background: rgba(0,100,200,0.15);
+    box-shadow: 0 0 16px rgba(0,150,255,0.2);
+  }
+  .flow-step .fs-icon { font-size: 22px; margin-bottom: 6px; }
+  .flow-step .fs-name { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+  .flow-arrow {
+    font-size: 18px; color: var(--blue-soft); padding: 0 4px;
+    transition: color 0.3s;
+  }
+  .flow-arrow.active { color: var(--blue-glow); }
+
+  /* GRAPHS */
+  .graphs-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 20px;
+  }
+  @media (max-width: 768px) { .graphs-row { grid-template-columns: 1fr; } }
+  .graph-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+  }
+  .graph-card h3 {
+    font-family: 'Rajdhani', sans-serif; font-size: 13px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim);
+    margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .graph-card canvas { width: 100% !important; height: 160px !important; }
+
+  /* READINGS TABLE */
+  .readings-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; margin-bottom: 20px;
+  }
+  .readings-card h3 {
+    font-family: 'Rajdhani', sans-serif; font-size: 13px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .readings-table { width: 100%; border-collapse: collapse; }
+  .readings-table th {
+    text-align: left; padding: 8px 12px;
+    font-size: 10px; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .readings-table td {
+    padding: 10px 12px; font-size: 13px;
+    border-bottom: 1px solid rgba(26,58,92,0.4);
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .readings-table tr:last-child td { border-bottom: none; }
+  .readings-table tr:hover td { background: rgba(0,100,200,0.05); }
+  .td-time { color: var(--text-dim); font-size: 11px; }
+  .td-power { color: var(--yellow); }
+  .td-bat { color: var(--green); }
+  .td-pump { }
+
+  /* FOOTER */
+  .app-footer {
+    text-align: center; padding: 16px; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--text-dim); letter-spacing: 1px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim-in { animation: fadeSlideIn 0.4s ease both; }
+
+  /* TRACTOR ICON PULSE */
+  .tractor-pulse {
+    display: inline-block;
+    animation: tractor-anim 1s linear infinite;
+    filter: drop-shadow(0 0 6px var(--green));
+  }
+  @keyframes tractor-anim { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="sun-icon" id="sunIcon"></div>
+      <h1>Solar<span>Farm</span> Pro</h1>
+      <p>RURAL ENERGY MANAGEMENT SYSTEM</p>
+    </div>
+    <div class="login-card">
+      <h2>🔐 Farmer Login</h2>
+      <div class="form-group">
+        <label>Farmer ID / Username</label>
+        <input type="text" id="loginUser" placeholder="Enter your farmer ID" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" />
+      </div>
+      <div class="form-group">
+        <label>🌾 Farm Name</label>
+        <input type="text" id="farmName" placeholder="e.g. Murugan Farms" />
+      </div>
+      <div class="form-group">
+        <label>📐 Land Size</label>
+        <div class="input-row">
+          <input type="number" id="landSize" placeholder="e.g. 5" min="0.1" step="0.1" />
+          <select id="landUnit">
+            <option value="acres">Acres</option>
+            <option value="hectares">Hectares</option>
+            <option value="sq_meters">Sq. Meters</option>
+            <option value="cents">Cents</option>
+            <option value="guntas">Guntas</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>🪨 Soil Type</label>
+        <select id="soilType">
+          <option value="clay">Clay Soil (கரிசல் மண்)</option>
+          <option value="sandy">Sandy Soil (மணல் மண்)</option>
+          <option value="loam">Loam Soil (வண்டல் மண்)</option>
+          <option value="black">Black Cotton Soil (கருப்பு மண்)</option>
+          <option value="red">Red Soil (செம்மண்)</option>
+          <option value="laterite">Laterite Soil (பழுப்பு மண்)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>🌿 Crop Type</label>
+        <select id="cropType">
+          <option value="paddy">Paddy / Rice (நெல்)</option>
+          <option value="sugarcane">Sugarcane (கரும்பு)</option>
+          <option value="cotton">Cotton (பருத்தி)</option>
+          <option value="banana">Banana (வாழை)</option>
+          <option value="maize">Maize / Corn (மக்காச்சோளம்)</option>
+          <option value="groundnut">Groundnut (நிலக்கடலை)</option>
+          <option value="vegetables">Vegetables (காய்கறிகள்)</option>
+          <option value="wheat">Wheat (கோதுமை)</option>
+        </select>
+      </div>
+      <button class="btn-login" onclick="doLogin()">ENTER DASHBOARD →</button>
+      <div class="error-msg" id="loginError">⚠ Please fill all fields to continue.</div>
+      <div class="demo-hint">Demo: Use any ID + Password + fill farm details</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="appPage">
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="dot"></div>
+      ☀ SOLARFARM PRO
+    </div>
+    <div class="nav-right">
+      <div class="nav-user">Farmer: <strong id="navUser">-</strong></div>
+      <button class="btn-logout" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </nav>
+
+  <div class="farm-bar" id="farmBar">
+    <div class="farm-tag"><span class="lbl">Farm</span><span class="val" id="fb-name">-</span></div>
+    <div class="farm-tag"><span class="lbl">Land</span><span class="val" id="fb-land">-</span></div>
+    <div class="farm-tag"><span class="lbl">Soil</span><span class="val" id="fb-soil">-</span></div>
+    <div class="farm-tag"><span class="lbl">Crop</span><span class="val" id="fb-crop">-</span></div>
+    <div class="farm-tag"><span class="lbl">Solar Panels</span><span class="val" id="fb-panels">-</span></div>
+    <div class="farm-tag"><span class="lbl">System Status</span><span class="val" style="color:var(--green)">● ONLINE</span></div>
+  </div>
+
+  <div class="main-content">
+
+    <!-- CONTROLS -->
+    <div class="controls-row anim-in">
+
+      <!-- Sunlight Intensity -->
+      <div class="ctrl-card">
+        <div class="ctrl-label"><span class="icon">☀</span> Sunlight Intensity</div>
+        <div class="slider-val"><span id="sunVal">75</span><span class="unit">% (W/m²: <span id="sunWm2">750</span>)</span></div>
+        <div class="slider-wrap">
+          <input type="range" id="sunSlider" min="0" max="100" value="75" oninput="updateSun(this.value)">
+          <div class="range-labels"><span>Night</span><span>Cloudy</span><span>Full Sun</span></div>
+        </div>
+      </div>
+
+      <!-- Solar Panel Voltage -->
+      <div class="ctrl-card">
+        <div class="ctrl-label"><span class="icon">⚡</span> Solar Panel Voltage</div>
+        <div class="slider-val"><span id="voltVal">36.0</span><span class="unit">V</span></div>
+        <div class="slider-wrap">
+          <input type="range" id="voltSlider" min="12" max="48" value="36" step="0.5" oninput="updateVolt(this.value)">
+          <div class="range-labels"><span>12V</span><span>24V</span><span>36V</span><span>48V</span></div>
+        </div>
+      </div>
+
+      <!-- Battery Level -->
+      <div class="ctrl-card">
+        <div class="ctrl-label"><span class="icon">🔋</span> Battery Level</div>
+        <div class="battery-gauge">
+          <div class="bat-body">
+            <div class="bat-fill" id="batFill" style="width:70%;background:linear-gradient(90deg,#00cc66,#00ff88)"></div>
+          </div>
+          <div class="bat-tip"></div>
+          <div class="bat-pct" id="batPct">70%</div>
+        </div>
+        <input type="range" id="batSlider" min="0" max="100" value="70" oninput="updateBat(this.value)">
+        <div class="range-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+      </div>
+
+      <!-- Pump Switch -->
+      <div class="ctrl-card">
+        <div class="ctrl-label"><span class="icon">💧</span> Water Pump Control</div>
+        <div style="margin-top:8px">
+          <div style="font-size:11px;color:var(--text-dim);margin-bottom:12px;">
+            Tractor Water Pump — Solar Powered
+          </div>
+          <div class="toggle-wrap">
+            <label class="toggle" id="pumpToggle" onclick="togglePump()">
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+            </label>
+            <span class="toggle-label stopped" id="pumpLabel">STOPPED</span>
+          </div>
+          <div style="margin-top:10px;font-size:11px;color:var(--text-dim)" id="pumpNote">
+            ℹ Minimum battery 20% required to run pump
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end controls-row -->
+
+    <!-- STATUS CARDS -->
+    <div class="status-row anim-in">
+      <div class="status-card card-glow-yellow">
+        <div class="s-icon">⚡</div>
+        <div class="s-val" id="genPower" style="color:var(--yellow)">0.0</div>
+        <div class="s-unit">kW Generated</div>
+        <div class="s-label">Solar Power Output</div>
+      </div>
+      <div class="status-card card-glow-blue">
+        <div class="s-icon">🔋</div>
+        <div class="s-val" id="batStatus" style="color:var(--blue-glow)">70%</div>
+        <div class="s-unit">Charge Level</div>
+        <span class="s-badge badge-charging" id="batBadge">CHARGING</span>
+      </div>
+      <div class="status-card card-glow-green">
+        <div class="s-icon">💧</div>
+        <div class="s-val" id="pumpStatus" style="color:#888">OFF</div>
+        <div class="s-unit">Water Pump</div>
+        <span class="s-badge badge-stopped" id="pumpBadge">STOPPED</span>
+      </div>
+      <div class="status-card">
+        <div class="s-icon">🌞</div>
+        <div class="s-val" id="effDisplay" style="color:var(--orange)">75%</div>
+        <div class="s-unit">Panel Efficiency</div>
+        <div class="s-label">Sunlight Utilization</div>
+      </div>
+      <div class="status-card">
+        <div class="s-icon">🚜</div>
+        <div class="s-val" id="tractorPower" style="color:var(--cyan)">0.0</div>
+        <div class="s-unit">kW to Tractor</div>
+        <div class="s-label">Pump Power Draw</div>
+      </div>
+      <div class="status-card">
+        <div class="s-icon">💦</div>
+        <div class="s-val" id="waterFlow" style="color:var(--blue-glow)">0</div>
+        <div class="s-unit">L/min Flow</div>
+        <div class="s-label">Water Pump Output</div>
+      </div>
+    </div>
+
+    <!-- PROCESS FLOW -->
+    <div class="process-flow anim-in">
+      <h3>⚙ Solar Energy Process Flow</h3>
+      <div class="flow-steps">
+        <div class="flow-step" id="step-sun">
+          <div class="fs-icon">☀</div>
+          <div class="fs-name">Sunlight<br>Collected</div>
+        </div>
+        <div class="flow-arrow" id="arr1">→</div>
+        <div class="flow-step" id="step-panel">
+          <div class="fs-icon">🔆</div>
+          <div class="fs-name">Solar Panel<br>Converts</div>
+        </div>
+        <div class="flow-arrow" id="arr2">→</div>
+        <div class="flow-step" id="step-charge">
+          <div class="fs-icon">🔋</div>
+          <div class="fs-name">Battery<br>Charges</div>
+        </div>
+        <div class="flow-arrow" id="arr3">→</div>
+        <div class="flow-step" id="step-pump">
+          <div class="fs-icon">💧</div>
+          <div class="fs-name">Pump<br>Powers</div>
+        </div>
+        <div class="flow-arrow" id="arr4">→</div>
+        <div class="flow-step" id="step-tractor">
+          <div class="fs-icon">🚜</div>
+          <div class="fs-name">Tractor<br>Operates</div>
+        </div>
+        <div class="flow-arrow" id="arr5">→</div>
+        <div class="flow-step" id="step-farm">
+          <div class="fs-icon">🌾</div>
+          <div class="fs-name">Farm<br>Irrigated</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRAPHS -->
+    <div class="graphs-row anim-in">
+      <div class="graph-card">
+        <h3>
+          <span>⚡ Power Generation (kW)</span>
+          <span style="font-family:'Share Tech Mono',monospace;color:var(--yellow);font-size:16px" id="liveKw">0.0 kW</span>
+        </h3>
+        <canvas id="powerChart"></canvas>
+      </div>
+      <div class="graph-card">
+        <h3>
+          <span>🔋 Battery Level (%)</span>
+          <span style="font-family:'Share Tech Mono',monospace;color:var(--green);font-size:16px" id="liveBat">0%</span>
+        </h3>
+        <canvas id="batChart"></canvas>
+      </div>
+    </div>
+
+    <!-- READINGS TABLE -->
+    <div class="readings-card anim-in">
+      <h3>📋 Live Readings Log</h3>
+      <table class="readings-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Sunlight (%)</th>
+            <th>Voltage (V)</th>
+            <th>Generated (kW)</th>
+            <th>Battery (%)</th>
+            <th>Pump Status</th>
+            <th>Water Flow (L/min)</th>
+          </tr>
+        </thead>
+        <tbody id="readingsTbody">
+          <tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:20px;">Waiting for data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- end main-content -->
+
+  <div class="app-footer">
+    SOLARFARM PRO • Solar-Powered Rural Farm Equipment System • © 2025
+  </div>
+</div><!-- end appPage -->
+
+<script>
+// ===== SUN RAYS =====
+(function buildSun() {
+  const container = document.getElementById('sunIcon');
+  const sunDiv = document.createElement('div');
+  sunDiv.className = 'sun-circle';
+  container.appendChild(sunDiv);
+  for(let i=0;i<8;i++){
+    const ray = document.createElement('div');
+    ray.className = 'sun-ray';
+    const angle = (i*45);
+    ray.style.cssText = `transform: rotate(${angle}deg) translateX(18px); top:50%; left:50%; margin-top:-1px;`;
+    container.appendChild(ray);
+  }
+})();
+
+// ===== STATE =====
+let state = {
+  sun: 75, volt: 36, bat: 70, pumpOn: false,
+  farmName:'', landSize:'', landUnit:'', soil:'', crop:'', panels:0,
+  user:''
+};
+let readings = [];
+let powerHistory = new Array(30).fill(0);
+let batHistory = new Array(30).fill(70);
+
+// ===== LOGIN =====
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  const fname = document.getElementById('farmName').value.trim();
+  const lsize = document.getElementById('landSize').value.trim();
+  const lunit = document.getElementById('landUnit').value;
+  const soil = document.getElementById('soilType').value;
+  const crop = document.getElementById('cropType').value;
+
+  if(!user||!pass||!fname||!lsize){
+    const err = document.getElementById('loginError');
+    err.style.display='block';
+    setTimeout(()=>err.style.display='none',3000);
+    return;
+  }
+
+  state.user = user;
+  state.farmName = fname;
+  state.landSize = lsize;
+  state.landUnit = lunit;
+  state.soil = soil;
+  state.crop = crop;
+  // Calculate panels based on land size
+  const sizeNum = parseFloat(lsize);
+  const unitMap = {acres:4047, hectares:10000, sq_meters:1, cents:40.47, guntas:101.17};
+  const sqm = sizeNum * (unitMap[lunit]||1);
+  state.panels = Math.max(2, Math.round(sqm/500));
+
+  const soilLabels = {clay:'Clay (கரிசல்)',sandy:'Sandy (மணல்)',loam:'Loam (வண்டல்)',black:'Black Cotton (கருப்பு)',red:'Red (செம்மண்)',laterite:'Laterite (பழுப்பு)'};
+  const cropLabels = {paddy:'Paddy (நெல்)',sugarcane:'Sugarcane (கரும்பு)',cotton:'Cotton (பருத்தி)',banana:'Banana (வாழை)',maize:'Maize (மக்காச்சோளம்)',groundnut:'Groundnut (நிலக்கடலை)',vegetables:'Vegetables (காய்கறிகள்)',wheat:'Wheat (கோதுமை)'};
+  const unitLabels = {acres:'Acres',hectares:'Hectares',sq_meters:'Sq.M',cents:'Cents',guntas:'Guntas'};
+
+  document.getElementById('navUser').textContent = user;
+  document.getElementById('fb-name').textContent = fname;
+  document.getElementById('fb-land').textContent = lsize + ' ' + unitLabels[lunit];
+  document.getElementById('fb-soil').textContent = soilLabels[soil]||soil;
+  document.getElementById('fb-crop').textContent = cropLabels[crop]||crop;
+  document.getElementById('fb-panels').textContent = state.panels + ' Panels';
+
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('appPage').style.display = 'block';
+  initCharts();
+  startLive();
+}
+
+function doLogout() {
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('appPage').style.display = 'none';
+  state.pumpOn = false;
+  document.getElementById('pumpToggle').classList.remove('on');
+}
+
+// ===== CONTROLS =====
+function updateSun(v) {
+  state.sun = parseInt(v);
+  document.getElementById('sunVal').textContent = v;
+  document.getElementById('sunWm2').textContent = Math.round(v*10);
+  recalc();
+}
+function updateVolt(v) {
+  state.volt = parseFloat(v);
+  document.getElementById('voltVal').textContent = parseFloat(v).toFixed(1);
+  recalc();
+}
+function updateBat(v) {
+  state.bat = parseInt(v);
+  const pct = state.bat;
+  document.getElementById('batPct').textContent = pct+'%';
+  const fill = document.getElementById('batFill');
+  fill.style.width = pct+'%';
+  if(pct > 60) fill.style.background = 'linear-gradient(90deg,#00cc66,#00ff88)';
+  else if(pct > 30) fill.style.background = 'linear-gradient(90deg,#cc8800,#ffcc00)';
+  else fill.style.background = 'linear-gradient(90deg,#cc2200,#ff4400)';
+  recalc();
+}
+function togglePump() {
+  if(!state.pumpOn && state.bat < 20) {
+    document.getElementById('pumpNote').innerHTML = '⚠ <span style="color:var(--red)">Battery too low! Minimum 20% required.</span>';
+    setTimeout(()=>{ document.getElementById('pumpNote').innerHTML='ℹ Minimum battery 20% required to run pump'; },2500);
+    return;
+  }
+  state.pumpOn = !state.pumpOn;
+  const tog = document.getElementById('pumpToggle');
+  const lbl = document.getElementById('pumpLabel');
+  if(state.pumpOn){ tog.classList.add('on'); lbl.textContent='RUNNING'; lbl.className='toggle-label running'; }
+  else { tog.classList.remove('on'); lbl.textContent='STOPPED'; lbl.className='toggle-label stopped'; }
+  recalc();
+}
+
+// ===== CALCULATIONS =====
+function recalc() {
+  const sunFactor = state.sun/100;
+  const panels = state.panels || 6;
+  const kw = parseFloat((sunFactor * (state.volt/48) * panels * 0.6).toFixed(2));
+
+  const batPct = state.bat;
+  const isCharging = state.sun > 10;
+  const pumpRunning = state.pumpOn;
+  const tractorKw = pumpRunning ? Math.min(kw, 2.2) : 0;
+  const waterFlow = pumpRunning ? Math.round(tractorKw * 50) : 0;
+  const eff = Math.round(sunFactor*100);
+
+  document.getElementById('genPower').textContent = kw.toFixed(2);
+  document.getElementById('batStatus').textContent = batPct+'%';
+  document.getElementById('effDisplay').textContent = eff+'%';
+  document.getElementById('tractorPower').textContent = tractorKw.toFixed(2);
+  document.getElementById('waterFlow').textContent = waterFlow;
+  document.getElementById('liveKw').textContent = kw.toFixed(2)+' kW';
+  document.getElementById('liveBat').textContent = batPct+'%';
+
+  // Battery badge
+  const batBadge = document.getElementById('batBadge');
+  if(isCharging){ batBadge.textContent='CHARGING'; batBadge.className='s-badge badge-charging'; }
+  else { batBadge.textContent='DISCHARGING'; batBadge.className='s-badge badge-stopped'; }
+
+  // Pump status
+  const pumpStatusEl = document.getElementById('pumpStatus');
+  const pumpBadge = document.getElementById('pumpBadge');
+  if(pumpRunning){ pumpStatusEl.textContent='ON'; pumpStatusEl.style.color='var(--green)'; pumpBadge.textContent='RUNNING'; pumpBadge.className='s-badge badge-running'; }
+  else { pumpStatusEl.textContent='OFF'; pumpStatusEl.style.color='#888'; pumpBadge.textContent='STOPPED'; pumpBadge.className='s-badge badge-stopped'; }
+
+  // Flow steps
+  const steps = ['step-sun','step-panel','step-charge','step-pump','step-tractor','step-farm'];
+  const arrs = ['arr1','arr2','arr3','arr4','arr5'];
+  const activeCount = state.sun<5?0: state.sun<20?2: isCharging?3: pumpRunning?6:3;
+  steps.forEach((s,i)=>{ document.getElementById(s).classList.toggle('active',i<activeCount); });
+  arrs.forEach((a,i)=>{ document.getElementById(a).classList.toggle('active',i<activeCount-1); });
+
+  return {kw, pumpRunning, waterFlow};
+}
+
+// ===== CHARTS =====
+let powerCtx, batCtx, powerChart, batChart;
+function initCharts() {
+  powerCtx = document.getElementById('powerChart').getContext('2d');
+  batCtx = document.getElementById('batChart').getContext('2d');
+  drawChart('powerChart', powerHistory, '#ffcc00', 'rgba(255,200,0,0.15)');
+  drawChart('batChart', batHistory, '#00ff88', 'rgba(0,255,136,0.1)');
+}
+
+function drawChart(id, data, strokeColor, fillColor) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.offsetWidth;
+  const h = canvas.height = 160;
+  ctx.clearRect(0,0,w,h);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(30,60,100,0.5)';
+  ctx.lineWidth = 0.5;
+  for(let i=0;i<=4;i++){
+    ctx.beginPath();
+    ctx.moveTo(0,i*h/4); ctx.lineTo(w,i*h/4);
+    ctx.stroke();
+  }
+
+  const max = id==='powerChart' ? Math.max(...data, 1) : 100;
+  const pts = data.map((v,i)=>({ x: (i/(data.length-1))*w, y: h - (v/max)*(h-10)-5 }));
+
+  // Fill
+  const grad = ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0, fillColor);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, h);
+  pts.forEach(p=>ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length-1].x, h);
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.strokeStyle = strokeColor; ctx.lineWidth = 2;
+  ctx.shadowColor = strokeColor; ctx.shadowBlur = 6;
+  pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+  ctx.stroke(); ctx.shadowBlur=0;
+
+  // Dots at last point
+  const last = pts[pts.length-1];
+  ctx.beginPath(); ctx.arc(last.x, last.y, 4, 0, Math.PI*2);
+  ctx.fillStyle = strokeColor; ctx.fill();
+}
+
+// ===== LIVE UPDATE =====
+function startLive() {
+  setInterval(()=>{
+    const {kw, pumpRunning, waterFlow} = recalc();
+    powerHistory.push(kw); powerHistory.shift();
+    batHistory.push(state.bat); batHistory.shift();
+    drawChart('powerChart', powerHistory, '#ffcc00', 'rgba(255,200,0,0.15)');
+    drawChart('batChart', batHistory, '#00ff88', 'rgba(0,255,136,0.1)');
+
+    // Log reading
+    const now = new Date();
+    const t = now.toLocaleTimeString();
+    readings.unshift({t, sun:state.sun, volt:state.volt.toFixed(1), kw:kw.toFixed(2), bat:state.bat, pump:pumpRunning?'Running':'Stopped', flow:waterFlow});
+    if(readings.length>12) readings.pop();
+    renderTable();
+  }, 2000);
+}
+
+function renderTable() {
+  const tbody = document.getElementById('readingsTbody');
+  tbody.innerHTML = readings.map(r=>`
+    <tr>
+      <td class="td-time">${r.t}</td>
+      <td>${r.sun}%</td>
+      <td>${r.volt}V</td>
+      <td class="td-power">${r.kw} kW</td>
+      <td class="td-bat">${r.bat}%</td>
+      <td>${r.pump==='Running'?'<span style="color:var(--green)">● Running</span>':'<span style="color:#888">○ Stopped</span>'}</td>
+      <td>${r.flow} L/min</td>
+    </tr>
+  `).join('');
+}
+
+// Initial recalc
+recalc();
+</script>
+</body>
+</html>
